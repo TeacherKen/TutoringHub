@@ -36,3 +36,9 @@ describe("Spot the Difference puzzles", () => {
     expect(misses).toBeGreaterThan(200);
   });
 });
+
+it("puzzles don't depend on how a browser sorts (an iPad and a laptop must make the same puzzle)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const code = readFileSync(new URL("../src/lib/games/spot.ts", import.meta.url), "utf8");
+  expect(code).not.toMatch(/sort\(\s*\(\)\s*=>/);
+});

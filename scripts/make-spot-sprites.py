@@ -20,6 +20,23 @@ GROUPS = {
   'space':  ['space/planet.png','space/planet2.png','space/ufo.png','space/ufo_pink.png','space/ufo_yellow.png','space/star.png','aliens/alienBeige_square.png','aliens/alienBlue_square.png',
              'aliens/alienGreen_round.png','aliens/alienPink_round.png','aliens/alienYellow_suit.png','robots/rocket_blue.png','robots/rocket_red.png','robots/blue_jump.png','robots/red_jump.png','gems/sparkle.png'],
 }
+# Newer scenes (pictures in public/games/art/spot/<scene>/).
+ROOM_SKIP = {15, 43, 44, 49, 57, 58, 59, 86, 89, 90, 92, 93, 96, 97, 101, 103, 104, 119, 120, 121, 122, 127, 129, 134, 159, 160}
+FOOD = ['apple','banana','bag','barrel','bottleKetchup','bottleMusterd','broccoli','burger','burgerCheese','burgerDouble','cabbage','cake','cakeBirthday',
+        'carrot','carton','cheese','cherries','chinese','coconut','corn','croissant','cupTea','cupcake','dimSum','donutSprinkles','eggplant','frappe','fries',
+        'grapes','honey','hotDog','iceCream','iceCreamCone','iceCreamCup','lemon','lollypop','muffin','mug','mushroom','orange','paprika','peanutButter','pear',
+        'pineapple','popsicle','popsicleChocolate','pot','pudding','pumpkin','radish','riceBall','salad','sodaBottle','soda','sodaCan','sodaGlass','strawberry',
+        'sundae','sushiSalmon','taco','tomato','watermelon','skewerVegetables']
+GROUPS['tree'] += [f'spot/xmas/{n}.png' for n in ['treeDecorated', 'treePine', 'treePineSnow', 'treePineSnowRound', 'treePineSnowed']]
+GROUPS['house'] += [f'spot/xmas/{n}.png' for n in ['cabinDoor', 'cabinWindowLarge', 'rockFormationLarge', 'rockFormationMedium', 'rockFormationSmall']]
+GROUPS['xmas'] = [f'spot/xmas/{n}.png' for n in ['snowman', 'snowmanFancy', 'present', 'presentLow', 'presentRound', 'candyCane', 'candyCaneMint', 'lightpost', 'sled',
+                                                  'wreath', 'bench', 'trainLocomotive', 'trainTender', 'trainWagon', 'trainWagonFlat', 'snowFort']]
+GROUPS['sea'] = [f'spot/reef/fish{i}.png' for i in range(10)] + ['spot/reef/puffer1.png', 'spot/reef/puffer2.png', 'spot/reef/shark1.png', 'spot/reef/shark2.png'] + [f'spot/reef/bones{i}.png' for i in range(10)]
+GROUPS['weed'] = [f'spot/reef/weedGreen{i}.png' for i in range(12)] + [f'spot/reef/weedPink{i}.png' for i in range(8)] + [f'spot/reef/coral{i}.png' for i in range(1, 5)] + [f'spot/reef/rock{i}.png' for i in range(4)]
+GROUPS['food'] = [f'spot/food/{n}.png' for n in FOOD]
+GROUPS['candy'] = [f'spot/candy/{f}' for f in sorted(os.listdir(os.path.join(ROOT, 'games/art/spot/candy')))]
+GROUPS['stuff'] = [f'spot/room/item{i:03d}.png' for i in range(1, 164) if i not in ROOM_SKIP and os.path.exists(os.path.join(ROOT, f'games/art/spot/room/item{i:03d}.png'))]
+
 out = []
 for group, files in GROUPS.items():
   for f in files:
@@ -51,8 +68,8 @@ for group, files in GROUPS.items():
 ts = '// Made by scripts/make-spot-sprites.py: the pictures Spot the Difference builds its scenes from (Kenney, CC0).\n'
 ts += '// a: width ÷ height of the picture; box: where the drawing sits in it (left, top, right, bottom, as fractions);\n'
 ts += '// colour: colourful enough that a colour change shows; flip: looks different when flipped.\n'
-ts += 'export type SpotSprite = { src: string; g: "tree" | "bush" | "house" | "person" | "animal" | "thing" | "space"; a: number; box: [number, number, number, number]; colour: boolean; flip: boolean };\n'
+ts += 'export type SpotSprite = { src: string; g: "tree" | "bush" | "house" | "person" | "animal" | "thing" | "space" | "xmas" | "sea" | "weed" | "food" | "candy" | "stuff"; a: number; box: [number, number, number, number]; colour: boolean; flip: boolean };\n'
 ts += 'export const SPOT_SPRITES: SpotSprite[] = ' + json.dumps(out, indent=0).replace('\n', '') + ';\n'
 open(os.path.join(os.path.dirname(__file__), '..', 'src/lib/games/spotSprites.ts'), 'w').write(ts)
 print(len(out), 'sprites;', sum(o['colour'] for o in out), 'colourful;', sum(o['flip'] for o in out), 'flippable')
-for o in out: print(o['src'], o['colour'], o['flip'])
+

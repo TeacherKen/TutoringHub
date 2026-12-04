@@ -25,7 +25,7 @@ export function Scene(props: {
   onTap: (side: "a" | "b", x: number, y: number) => void;
 }) {
   const { puzzle, side, found, colourOf, pending, hint, miss, showAll, onTap } = props;
-  const space = puzzle.theme.id === "space";
+  const full = !!puzzle.theme.full;
   const pictures = useMemo(
     () =>
       puzzle.items.flatMap((it) => {
@@ -44,13 +44,13 @@ export function Scene(props: {
   return (
     <div
       className="relative aspect-square w-full cursor-crosshair touch-manipulation select-none overflow-hidden rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,.25)] ring-4 ring-white"
-      style={{ background: space ? "#120c26" : puzzle.theme.ground }}
+      style={{ background: puzzle.theme.ground }}
       onPointerDown={down}
       role="img"
       aria-label={side === "a" ? "Picture 1" : "Picture 2"}
     >
-      {space ? (
-        <img src={`${ART}spot/bg-space.jpg`} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      {full ? (
+        <img src={`${ART}spot/bg-${puzzle.theme.bg}.jpg`} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       ) : (
         <>
           <img src={`${ART}spot/bg-${puzzle.theme.bg}.jpg`} alt="" draggable={false} className="pointer-events-none absolute left-0 top-0 w-full" />

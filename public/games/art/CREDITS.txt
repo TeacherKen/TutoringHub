@@ -22,3 +22,6 @@ Game art by Kenney (www.kenney.nl), released as CC0 (free to use, no credit requ
 - pixel/    Pixel Platformer (crate block, Pip, chest, diamond) - Picture Logic
 - spot/     Background Elements Remastered (cropped skies and hills) and Alien UFO Pack (space) - Spot the Difference scenes,
             built from the pictures above (see scripts/make-spot-sprites.py and src/lib/games/spot.ts)
+- spot/reef/   Fish Pack; spot/xmas/ Holiday Pack (side view); spot/food/ Food Kit (side view);
+  spot/candy/  Platformer Graphics: Candy Caverns; spot/room/ Generic Items - all by Kenney (www.kenney.nl), CC0.
+            Backgrounds for the reef, picnic, room and candy scenes: scripts/make-spot-backgrounds.py

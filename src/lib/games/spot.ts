@@ -19,12 +19,15 @@ export type SpotPuzzle = { seed: number; level: SpotLevel; theme: SpotTheme; ite
 
 type Zone = "far" | "ground" | "sky" | "any";
 type Group = { from: string[]; zone: Zone; size: [number, number]; weight: number };
-export type SpotTheme = { id: string; name: string; bg: string; ground: string; horizon: number; depth: boolean; groups: Group[] };
+/** bg: the background picture (a strip across the top, or the whole picture when full); horizon: where the ground starts;
+ * depth: things further down are bigger; even: sizes are by area, so tall thin things don't tower over the rest. */
+export type SpotTheme = { id: string; name: string; bg: string; ground: string; horizon: number; depth: boolean; full?: boolean; even?: boolean; groups: Group[] };
 
 export const DIFFS = 8;
 
 const S = (...srcs: string[]) => srcs;
 const ANIMALS = (...names: string[]) => names.map((n) => `animals/${n}.png`);
+const IN = (scene: string, ...names: string[]) => names.map((n) => `spot/${scene}/${n}.png`);
 const PEOPLE = S(
   "heroes/femaleAdventurer_idle.png",
   "heroes/femalePerson_idle.png",
@@ -38,6 +41,9 @@ const PEOPLE = S(
   "heroes/femalePerson_run0.png",
   "heroes/maleAdventurer_run0.png",
 );
+
+const FOOD = SPOT_SPRITES.filter((s) => s.g === "food").map((s) => s.src.slice("spot/food/".length, -4));
+const ROOM = SPOT_SPRITES.filter((s) => s.g === "stuff").map((s) => s.src);
 
 export const SPOT_THEMES: SpotTheme[] = [
   {
@@ -123,15 +129,99 @@ export const SPOT_THEMES: SpotTheme[] = [
     id: "space",
     name: "Space Party",
     bg: "space",
-    ground: "#1b1530",
+    ground: "#120c26",
     horizon: 0,
     depth: false,
+    full: true,
     groups: [
       { from: S("space/planet.png", "space/planet2.png"), zone: "any", size: [0.145, 0.217], weight: 3 },
       { from: S("space/ufo.png", "space/ufo_pink.png", "space/ufo_yellow.png"), zone: "any", size: [0.131, 0.174], weight: 6 },
       { from: S("aliens/alienBeige_square.png", "aliens/alienBlue_square.png", "aliens/alienGreen_round.png", "aliens/alienPink_round.png", "aliens/alienYellow_suit.png"), zone: "any", size: [0.087, 0.116], weight: 8 },
       { from: S("robots/rocket_blue.png", "robots/rocket_red.png", "robots/blue_jump.png", "robots/red_jump.png", "heroes/robot_idle.png", "heroes/zombie_idle.png"), zone: "any", size: [0.102, 0.131], weight: 6 },
       { from: S("space/star.png", "gems/gemBlue.png", "gems/gemRed.png", "gems/gemGreen.png", "gems/gemYellow.png", "gems/sparkle.png", "pirate/coin.png"), zone: "any", size: [0.065, 0.087], weight: 8 },
+    ],
+  },
+  {
+    id: "xmas",
+    name: "Christmas Village",
+    bg: "pines",
+    ground: "#b7e7fb",
+    horizon: 0.27,
+    depth: true,
+    even: true,
+    groups: [
+      { from: IN("xmas", "treeDecorated", "treePine", "treePineSnow", "treePineSnowRound", "treePineSnowed"), zone: "far", size: [0.17, 0.21], weight: 6 },
+      { from: IN("xmas", "cabinDoor", "cabinWindowLarge"), zone: "far", size: [0.2, 0.25], weight: 3 },
+      { from: IN("xmas", "treeDecorated", "treePine", "treePineSnow", "treePineSnowRound"), zone: "ground", size: [0.15, 0.18], weight: 2 },
+      { from: PEOPLE, zone: "ground", size: [0.12, 0.14], weight: 5 },
+      { from: ANIMALS("penguin", "owl", "rabbit", "bear", "dog", "horse", "goat", "panda"), zone: "ground", size: [0.11, 0.13], weight: 5 },
+      { from: IN("xmas", "snowman", "snowmanFancy", "present", "presentLow", "presentRound", "candyCane", "candyCaneMint", "lightpost", "sled", "wreath", "bench", "trainLocomotive", "trainTender", "trainWagon", "trainWagonFlat", "snowFort"), zone: "ground", size: [0.1, 0.13], weight: 11 },
+    ],
+  },
+  {
+    id: "reef",
+    name: "Coral Reef",
+    bg: "reef",
+    ground: "#2a7fc0",
+    horizon: 0.6,
+    depth: true,
+    full: true,
+    even: true,
+    groups: [
+      { from: [...IN("reef", "fish0", "fish1", "fish2", "fish3", "fish4", "fish5", "fish6", "fish7", "fish8", "fish9", "puffer1", "puffer2", "shark1", "shark2")], zone: "sky", size: [0.1, 0.13], weight: 12 },
+      { from: IN("reef", "weedGreen0", "weedGreen2", "weedGreen4", "weedGreen6", "weedGreen8", "weedGreen10", "weedPink0", "weedPink4", "weedPink6", "coral2", "coral4", "rock0", "rock2"), zone: "far", size: [0.13, 0.16], weight: 5 },
+      { from: IN("reef", "weedGreen1", "weedGreen3", "weedGreen5", "weedGreen7", "weedGreen9", "weedGreen11", "weedPink1", "weedPink2", "weedPink3", "weedPink5", "weedPink7", "coral1", "coral3", "rock1", "rock3"), zone: "ground", size: [0.1, 0.13], weight: 6 },
+      { from: IN("reef", "bones0", "bones1", "bones3", "bones5", "bones7", "bones9"), zone: "ground", size: [0.09, 0.11], weight: 2 },
+      { from: S("pirate/chest.png", "pirate/coin.png", "items/shell.png", "gems/gemBlue.png", "gems/gemRed.png", "gems/gemGreen.png", "gems/gemYellow.png", "items/boat.png"), zone: "ground", size: [0.08, 0.1], weight: 3 },
+    ],
+  },
+  {
+    id: "picnic",
+    name: "Big Picnic",
+    bg: "picnic",
+    ground: "#23bf76",
+    horizon: 0.27,
+    depth: true,
+    full: true,
+    even: true,
+    groups: [
+      { from: S("scene/tree.png", "scene/treePine.png"), zone: "far", size: [0.2, 0.25], weight: 4 },
+      { from: PEOPLE, zone: "ground", size: [0.12, 0.14], weight: 5 },
+      { from: ANIMALS("dog", "rabbit", "duck", "chick", "pig", "frog", "goat", "owl", "parrot"), zone: "ground", size: [0.11, 0.13], weight: 4 },
+      { from: IN("food", ...FOOD), zone: "ground", size: [0.085, 0.11], weight: 16 },
+    ],
+  },
+  {
+    id: "candy",
+    name: "Candy Land",
+    bg: "candy",
+    ground: "#f9a3e0",
+    horizon: 0.27,
+    depth: true,
+    even: true,
+    groups: [
+      { from: IN("candy", "hillCaneChocoTop", "hillCaneGreenTop", "hillCanePinkTop", "hillCaneRedTop", "canePink"), zone: "far", size: [0.13, 0.17], weight: 4 },
+      { from: IN("candy", "lollipopFruitGreen", "lollipopFruitRed", "lollipopFruitYellow", "lollipopGreen", "lollipopRed", "lollipopWhiteGreen", "lollipopWhiteRed"), zone: "ground", size: [0.11, 0.13], weight: 4 },
+      { from: IN("candy", "candyBlue", "candyGreen", "candyRed", "candyYellow", "canePinkSmall", "cherry", "cookieBrown", "cookieChoco", "cookiePink", "creamChoco", "creamMocca", "creamPink", "creamVanilla", "cupCake", "heart", "waffleChoco", "wafflePink", "waffleWhite"), zone: "ground", size: [0.085, 0.11], weight: 10 },
+      { from: IN("food", "cupcake", "donutSprinkles", "iceCreamCone", "iceCream", "sundae", "lollypop", "popsicle", "popsicleChocolate", "cakeBirthday", "muffin", "pudding", "strawberry", "cherries"), zone: "ground", size: [0.085, 0.11], weight: 5 },
+      { from: ANIMALS("rabbit", "chick", "pig", "parrot", "monkey", "panda", "giraffe", "owl"), zone: "ground", size: [0.11, 0.13], weight: 4 },
+      { from: PEOPLE, zone: "ground", size: [0.12, 0.14], weight: 3 },
+    ],
+  },
+  {
+    id: "room",
+    name: "Messy Room",
+    bg: "room",
+    ground: "#d6a068",
+    horizon: 0.3,
+    depth: true,
+    full: true,
+    even: true,
+    groups: [
+      { from: ROOM, zone: "far", size: [0.11, 0.14], weight: 5 },
+      { from: ROOM, zone: "ground", size: [0.09, 0.115], weight: 17 },
+      { from: S("shop/teddy.png", "pirate/ball.png", "dice/die_red.png", "race/car_red.png", "race/car_blue.png", "shop/kite.png", "cards/chipRedWhite.png", "cards/chipBlueWhite.png", "shop/candy.png", "shop/cookie.png", "shop/juice.png"), zone: "ground", size: [0.08, 0.1], weight: 4 },
+      { from: ANIMALS("dog", "rabbit", "parrot"), zone: "ground", size: [0.11, 0.13], weight: 1 },
     ],
   },
 ];
@@ -183,6 +273,17 @@ const overlap = (a: Rect, b: Rect) => area({ x0: Math.max(a.x0, b.x0), y0: Math.
 const union = (a: Rect, b: Rect): Rect => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
 const inside = (r: Rect) => r.x0 >= 0.01 && r.x1 <= 0.99 && r.y0 >= 0.01 && r.y1 <= 0.99;
 
+/** Shuffle with the seeded numbers. (Not a random sort: browsers sort differently, so an iPad
+ * and a laptop would make different puzzles from the same seed.) */
+function shuffle<T>(r: () => number, list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function pick<T>(r: () => number, list: T[]): T {
   return list[Math.floor(r() * list.length)];
 }
@@ -206,7 +307,9 @@ function attempt(seed: number, level: SpotLevel, theme: SpotTheme): SpotPuzzle |
       if (!sprite) return null;
       const y = g.zone === "far" ? H + 0.01 + r() * 0.06 : g.zone === "ground" ? H + 0.1 + r() * (0.97 - H - 0.1) : g.zone === "sky" ? 0.1 + r() * (H - 0.1) : 0.1 + r() * 0.87;
       const depth = theme.depth && g.zone === "ground" ? 0.7 + 0.5 * ((y - H) / (1 - H)) : theme.depth && g.zone === "far" ? 0.75 : 1;
-      const w = (g.size[0] + r() * (g.size[1] - g.size[0])) * depth * L.scale;
+      // even: size by area (a tall thin thing gets narrower, a long flat one wider).
+      const fit = theme.even ? Math.sqrt((sprite.a * (sprite.box[2] - sprite.box[0])) / (sprite.box[3] - sprite.box[1])) : 1;
+      const w = (g.size[0] + r() * (g.size[1] - g.size[0])) * depth * L.scale * fit;
       const it: SpotItem = { id: items.length, sprite, x: 0.05 + r() * 0.9, y, w, flip: sprite.flip && r() < 0.5, a: {}, b: {} };
       const v = visible(it, blank);
       if (!inside(v)) continue;
@@ -246,11 +349,11 @@ function attempt(seed: number, level: SpotLevel, theme: SpotTheme): SpotPuzzle |
     const [y0, y1] = grow(rc.y0, rc.y1);
     return { x0, y0, x1, y1 };
   };
-  const kinds = [...L.kinds].sort(() => r() - 0.5);
+  const kinds = shuffle(r, L.kinds);
   for (const kind of kinds) {
     let done = false;
     // Harder levels change the smaller things first (trees and houses are too easy to spot).
-    let candidates = items.filter((it) => !used.has(it.id)).sort(() => r() - 0.5);
+    let candidates = shuffle(r, items.filter((it) => !used.has(it.id)));
     if (L.small) candidates = candidates.filter((it) => it.sprite.g !== "tree" && it.sprite.g !== "house").concat(candidates.filter((it) => it.sprite.g === "tree" || it.sprite.g === "house"));
     for (const it of candidates) {
       if (covered(it, blank) > 0.2 || area(visible(it, blank)) < 0.0008) continue;
