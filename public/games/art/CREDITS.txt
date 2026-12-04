@@ -20,3 +20,5 @@ Game art by Kenney (www.kenney.nl), released as CC0 (free to use, no credit requ
 - aliens/   Physics Assets (aliens) - Balance Puzzles Alien Weigh Station
 - gems/     Platformer Pack Remastered (gems, star) - Number Snake gems
 - pixel/    Pixel Platformer (crate block, Pip, chest, diamond) - Picture Logic
+- spot/     Background Elements Remastered (cropped skies and hills) and Alien UFO Pack (space) - Spot the Difference scenes,
+            built from the pictures above (see scripts/make-spot-sprites.py and src/lib/games/spot.ts)

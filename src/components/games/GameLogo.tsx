@@ -36,6 +36,7 @@ const LOGOS: Record<GameInfo["id"], Logo> = {
   pl: { badge: <MiniPixels /> },
   mn: { badge: <span className={`${big} text-2xl`}>6 × 4 = 24</span> },
   ns: { badge: <span className={`${big} text-xl tracking-wider`}>1 → 2 → 3</span> },
+  sp: { badge: <span className={`${big} text-xl`}>Find 8</span> },
   "bridge-torch": { badge: <span className={`${big} text-xl text-[#b45309]`}>17 min</span> },
 };
 

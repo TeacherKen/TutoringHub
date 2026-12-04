@@ -33,6 +33,7 @@ export const THEMES = {
   market: { from: "#c2643c", to: "#6b2f17", ink: "#ffffff", accent: "#ffd84d", accentInk: "#3b2a00", shadow: "#9c7a12", mascot: "/games/art/heroes/femalePerson_cheer0.png", game: "ms" },
   space: { from: "#3b2a6b", to: "#120c26", ink: "#ffffff", accent: "#ffd84d", accentInk: "#3b2a00", shadow: "#9c7a12", mascot: "/games/art/space/ufo.png", game: "qm" },
   bakery: { from: "#c2412d", to: "#7f1d1d", ink: "#fff7ed", accent: "#facc15", accentInk: "#422006", shadow: "#a16207", mascot: "/games/art/monsters/pizza/m3_happy.png", game: "fp" },
+  spot: { from: "#138496", to: "#0b3c49", ink: "#ffffff", accent: "#ffd84d", accentInk: "#3b2a00", shadow: "#9c7a12", mascot: A("owl"), game: "sp" },
   race: { from: "#2f3640", to: "#14181f", ink: "#ffffff", accent: "#ff4d3d", accentInk: "#ffffff", shadow: "#9e2316", mascot: "/games/art/race/car_red.png", game: "tt" },
 } satisfies Record<string, Theme & { mascot: string; game: GameInfo["id"] }>;
 

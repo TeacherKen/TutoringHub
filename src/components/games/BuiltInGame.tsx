@@ -16,6 +16,7 @@ import { BalancePuzzles } from "./BalancePuzzles";
 import { PictureLogic } from "./PictureLogic";
 import { MakeNumber } from "./MakeNumber";
 import { NumberSnake } from "./NumberSnake";
+import { SpotDifference } from "./SpotDifference";
 
 /** The games that are part of TutoringHub itself, by id (the student room and the games corner both use this). */
 export function BuiltInGame({ id }: { id: GameId }) {
@@ -52,6 +53,8 @@ export function BuiltInGame({ id }: { id: GameId }) {
       return <MakeNumber />;
     case "ns":
       return <NumberSnake />;
+    case "sp":
+      return <SpotDifference />;
     default:
       return null;
   }

@@ -11,7 +11,7 @@ export const lowerIsBetter = (u: ScoreUnit) => u === "ds" || u === "s";
 export type GameResult = { variant: string; score: number; unit: ScoreUnit };
 
 /** Games that save a result at the end of each round, so they can be set as missions. */
-export const MISSION_GAMES = ["qm", "tt", "sd", "fp", "ff", "fc", "ck", "ms", "pb", "sb", "bp", "pl", "mn", "ns"] as const;
+export const MISSION_GAMES = ["qm", "tt", "sd", "fp", "ff", "fc", "ck", "ms", "pb", "sb", "bp", "pl", "mn", "ns", "sp"] as const;
 export const isMissionGame = (id: string) => (MISSION_GAMES as readonly string[]).includes(id);
 export const gameName = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id;
 
