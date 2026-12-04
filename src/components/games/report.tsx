@@ -9,3 +9,6 @@ import type { GameResult } from "@/lib/gameScore";
  */
 export const ReportContext = createContext<((r: GameResult) => void) | null>(null);
 export const useReport = () => useContext(ReportContext);
+
+/** In the child's room: its private link and the child's name (for games played online with Mr Ken). */
+export const RoomLinkContext = createContext<{ token: string; name: string } | null>(null);

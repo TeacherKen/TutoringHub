@@ -1,7 +1,7 @@
 "use client";
 import { useTeachListener } from "./TeachTogether";
 import { FractionShow } from "./games/FractionShow";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import type { RoomData } from "@/lib/room";
 import { createClient } from "@/lib/supabase/client";
@@ -14,7 +14,7 @@ import { FootballTables } from "./games/FootballTables";
 import { GAMES as ALL_GAMES, type GameInfo } from "@/lib/games";
 import { useWolfLink, WVS_SRC } from "./games/WolfOnline";
 import { SIDE_NAME, type Side } from "@/lib/wvs";
-import { ReportContext } from "./games/report";
+import { ReportContext, RoomLinkContext } from "./games/report";
 import { MissionList } from "./games/Missions";
 import { GameLogo } from "./games/GameLogo";
 import "@fontsource/barlow-condensed/700.css";
@@ -65,6 +65,7 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
     setMissionNote(null);
   };
   /** A finished round: save it to this child (Mr Ken's student page, the family page, missions). */
+  const roomLink = useMemo(() => (preview ? null : { token, name: room.firstName }), [preview, token, room.firstName]);
   const report = useCallback(
     (r: GameResult) => {
       if (!game) return;
@@ -591,7 +592,9 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
           <div ref={gameBox} className="card @container" onPointerUp={quickPicture} onKeyUp={quickPicture}>
             <h2 className="mb-4 text-xl font-semibold">{gameInfo?.name}</h2>
             <ReportContext.Provider value={report}>
-              <BuiltInGame id={game} />
+              <RoomLinkContext.Provider value={roomLink}>
+                <BuiltInGame id={game} />
+              </RoomLinkContext.Provider>
             </ReportContext.Provider>
           </div>
         </section>
