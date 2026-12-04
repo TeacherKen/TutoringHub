@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { DIFFS, WIN, hitDiff, makePuzzle, type SpotLevel } from "@/lib/games/spot";
+import { DIFFS, hitDiff, makePuzzle, type SpotLevel } from "@/lib/games/spot";
 import { claim, cleanSpot, isOver, scoreOf, spotChannel, type Found, type SpotMsg, type Who } from "@/lib/games/spotOnline";
 import { COLOURS, Scene, type Miss } from "./SpotBoard";
 import { ConfettiBurst, makeConfetti, type Confetti } from "./Controls";
@@ -113,7 +113,7 @@ function Race(props: {
             <span key={i} className="h-3 w-3 rounded-full ring-1 ring-black/10" style={{ background: f === null ? "color-mix(in srgb, currentColor 15%, transparent)" : COLOURS[f] }} />
           ))}
         </span>
-        <span className="text-sm text-muted">First to {WIN} wins</span>
+        <span className="text-sm text-muted">Find all 8 · most finds wins</span>
         <button type="button" className="btn-quiet ml-auto min-h-10 px-3" onClick={onLeave}>
           {leaveLabel}
         </button>
@@ -243,7 +243,7 @@ export function SpotOnlineStudent({ token, name, level, onQuit }: { token: strin
             {left ? "He can join again from his lesson page, or you can play on your own." : "Ask Mr Ken to press Join on his lesson page. The game starts as soon as he joins!"}
           </p>
           <p className="mt-4 inline-block animate-pulse rounded-full bg-white/15 px-4 py-1.5 text-sm">
-            {level === "easy" ? "Easy" : level === "medium" ? "Medium" : "Hard"} · first to {WIN} wins
+            {level === "easy" ? "Easy" : level === "medium" ? "Medium" : "Hard"} · find all 8, most finds wins
           </p>
         </div>
         <button type="button" className="btn-secondary min-h-12 w-full" onClick={leave}>

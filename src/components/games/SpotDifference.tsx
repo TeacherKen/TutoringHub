@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { DIFFS, WIN, hitDiff, makePuzzle, type SpotLevel, type SpotPuzzle } from "@/lib/games/spot";
+import { DIFFS, hitDiff, makePuzzle, type SpotLevel, type SpotPuzzle } from "@/lib/games/spot";
 import { COLOURS, SOLO, Scene, mmss, type Miss } from "./SpotBoard";
 import { SpotOnlineStudent } from "./SpotOnline";
 import { RoomLinkContext } from "./report";
@@ -109,8 +109,7 @@ export function SpotDifference() {
   const finish = useCallback(
     (next: (0 | 1 | null)[]) => {
       const done = next.filter((f) => f !== null).length;
-      const s = [next.filter((f) => f === 0).length, next.filter((f) => f === 1).length];
-      if (mode === "1" ? done < DIFFS : s[0] < WIN && s[1] < WIN && done < DIFFS) return;
+      if (done < DIFFS) return; // the game goes on until all 8 are found
       const total = Math.round((Date.now() - startedAt) / 1000 + hints * HINT_COST + misses * MISS_COST);
       setEndSecs(total);
       if (mode === "1") setNewBest(offer(total));
@@ -174,9 +173,9 @@ export function SpotDifference() {
             mode === "1" ? (
               <>Find all 8 as fast as you can. Stuck? <b>Hint</b> shows where to look (+{HINT_COST} seconds).</>
             ) : mode === "online" ? (
-              <>Against Mr Ken: you both see the same puzzle on your own screens. Whoever taps a difference first gets the point. <b>First to {WIN} wins!</b></>
+              <>Against Mr Ken: you both see the same puzzle on your own screens. Whoever taps a difference first gets the point. <b>Find all 8: whoever finds the most wins!</b></>
             ) : (
-              <>Two players on one screen: when someone finds one, tap their name. <b>First to {WIN} wins!</b></>
+              <>Two players on one screen: when someone finds one, tap their name. <b>Find all 8: whoever finds the most wins!</b></>
             ),
           ]}
         />
@@ -277,7 +276,7 @@ export function SpotDifference() {
             <span key={i} className="h-3 w-3 rounded-full ring-1 ring-black/10" style={{ background: f === null ? "color-mix(in srgb, currentColor 15%, transparent)" : mode === "1" ? SOLO : COLOURS[f] }} />
           ))}
         </span>
-        {mode === "2" ? <span className="text-sm text-muted">First to {WIN} wins</span> : null}
+        {mode === "2" ? <span className="text-sm text-muted">Most finds wins</span> : null}
         <span className="ml-auto flex gap-2">
           {phase === "play" ? (
             <button type="button" className="btn-secondary min-h-10 px-3" onClick={askHint} disabled={hint !== null}>

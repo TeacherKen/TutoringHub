@@ -22,7 +22,6 @@ type Group = { from: string[]; zone: Zone; size: [number, number]; weight: numbe
 export type SpotTheme = { id: string; name: string; bg: string; ground: string; horizon: number; depth: boolean; groups: Group[] };
 
 export const DIFFS = 8;
-export const WIN = 5; // two players: first to 5 of the 8 wins
 
 const S = (...srcs: string[]) => srcs;
 const ANIMALS = (...names: string[]) => names.map((n) => `animals/${n}.png`);

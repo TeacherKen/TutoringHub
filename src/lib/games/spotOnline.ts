@@ -2,7 +2,7 @@
 // hosts the game (it picks the puzzle and keeps the score), Mr Ken's lesson page joins it.
 // Messages travel over the live connection on a channel named after the student's room link.
 
-import { DIFFS, WIN, type SpotLevel } from "./spot";
+import { DIFFS, type SpotLevel } from "./spot";
 
 export const spotChannel = (token: string) => `tutoringhub-spot-${token}`;
 
@@ -57,11 +57,8 @@ export function cleanSpot(raw: unknown): SpotMsg | null {
 
 export const scoreOf = (found: Found): [number, number] => [found.filter((f) => f === 0).length, found.filter((f) => f === 1).length];
 
-/** The game is over when someone has 5, or all 8 are found. */
-export function isOver(found: Found): boolean {
-  const [a, b] = scoreOf(found);
-  return a >= WIN || b >= WIN || found.every((f) => f !== null);
-}
+/** The game is over when all 8 are found (most finds wins; 4–4 is a draw). */
+export const isOver = (found: Found): boolean => found.every((f) => f !== null);
 
 /** The room (the referee) gives a difference to whoever claimed it first. */
 export function claim(found: Found, i: number, who: Who): Found {

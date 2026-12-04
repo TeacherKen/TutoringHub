@@ -31,7 +31,7 @@ const until = async (p, what, fn, ms=15000) => { const t0=Date.now(); while(Date
   await S.screenshot({path:OUT+'vs-student.png'}); await K.screenshot({path:OUT+'vs-tutor.png'});
   // wrong tap waits
   // finish: student takes 3,4,5,6 → she reaches 5 (or 4 if she lost the tie)
-  for (const i of [3,4,5,6]) { if (!(await S.locator('[role=img]').count())) break; await tapAt(S,0,sd[i][0],sd[i][1]); await S.waitForTimeout(300); }
+  for (const i of [3,4,5,6,7]) { if (!(await S.locator('[role=img]').count())) break; await tapAt(S,0,sd[i][0],sd[i][1]); await S.waitForTimeout(300); }
   await until(S,'her result', async()=> (await S.getByText(/You win!|wins!|draw/).count())>0);
   await until(K,'his result', async()=> (await K.getByText(/Angela wins!|You win!|draw/).count())>0);
   await K.screenshot({path:OUT+'vs-tutor-end.png'});
