@@ -137,10 +137,12 @@ export const SPOT_THEMES: SpotTheme[] = [
   },
 ];
 
-const LEVELS: Record<SpotLevel, { n: number; scale: number; kinds: DiffKind[]; minBox: number }> = {
-  easy: { n: 34, scale: 1.1, kinds: ["missing", "missing", "swap", "swap", "missing", "swap", "colour", "missing"], minBox: 0.1 },
-  medium: { n: 52, scale: 1, kinds: ["missing", "swap", "colour", "size", "missing", "swap", "colour", "missing"], minBox: 0.085 },
-  hard: { n: 72, scale: 0.88, kinds: ["missing", "swap", "colour", "flip", "size", "colour", "swap", "flip"], minBox: 0.075 },
+// n: how many things are packed in; scale: how big they are; hue: how far a colour change goes (degrees);
+// grow: how much a resized thing changes; small: prefer small things for the changes.
+const LEVELS: Record<SpotLevel, { n: number; scale: number; kinds: DiffKind[]; minBox: number; hue: [number, number]; grow: [number, number]; small: boolean }> = {
+  easy: { n: 75, scale: 0.85, kinds: ["missing", "swap", "colour", "size", "missing", "swap", "colour", "flip"], minBox: 0.07, hue: [90, 270], grow: [1.4, 0.7], small: false },
+  medium: { n: 110, scale: 0.72, kinds: ["missing", "swap", "colour", "flip", "size", "colour", "swap", "flip"], minBox: 0.06, hue: [70, 140], grow: [1.32, 0.75], small: true },
+  hard: { n: 150, scale: 0.62, kinds: ["colour", "flip", "swap", "size", "colour", "flip", "missing", "swap"], minBox: 0.055, hue: [50, 90], grow: [1.28, 0.78], small: true },
 };
 
 const BY_SRC = new Map(SPOT_SPRITES.map((s) => [s.src, s]));
@@ -212,7 +214,7 @@ function attempt(seed: number, level: SpotLevel, theme: SpotTheme): SpotPuzzle |
       // Not piled on top of something else (far trees may stand close together).
       const crowd = items.some((o) => {
         const ov = overlap(v, visible(o, blank));
-        return ov > (g.zone === "far" ? 0.6 : 0.4) * Math.min(area(v), area(visible(o, blank)));
+        return ov > (g.zone === "far" ? 0.7 : 0.55) * Math.min(area(v), area(visible(o, blank)));
       });
       if (crowd || avoid.some((a) => overlap(v, a) > 0)) continue;
       return it;
@@ -232,7 +234,7 @@ function attempt(seed: number, level: SpotLevel, theme: SpotTheme): SpotPuzzle |
   };
   const diffs: SpotDiff[] = [];
   const used = new Set<number>();
-  const clashes = (rect: Rect) => diffs.some((d) => overlap(rect, d.rect) > 0 || Math.hypot((rect.x0 + rect.x1) / 2 - d.cx, (rect.y0 + rect.y1) / 2 - d.cy) < 0.14);
+  const clashes = (rect: Rect) => diffs.some((d) => overlap(rect, d.rect) > 0 || Math.hypot((rect.x0 + rect.x1) / 2 - d.cx, (rect.y0 + rect.y1) / 2 - d.cy) < 0.12);
   const region = (it: SpotItem): Rect => {
     let rc = union(visible(it, it.a.hidden ? it.b : it.a), visible(it, it.b.hidden ? it.a : it.b));
     const pad = 0.012;
@@ -248,15 +250,17 @@ function attempt(seed: number, level: SpotLevel, theme: SpotTheme): SpotPuzzle |
   const kinds = [...L.kinds].sort(() => r() - 0.5);
   for (const kind of kinds) {
     let done = false;
-    const candidates = items.filter((it) => !used.has(it.id)).sort(() => r() - 0.5);
+    // Harder levels change the smaller things first (trees and houses are too easy to spot).
+    let candidates = items.filter((it) => !used.has(it.id)).sort(() => r() - 0.5);
+    if (L.small) candidates = candidates.filter((it) => it.sprite.g !== "tree" && it.sprite.g !== "house").concat(candidates.filter((it) => it.sprite.g === "tree" || it.sprite.g === "house"));
     for (const it of candidates) {
-      if (covered(it, blank) > 0.2 || area(visible(it, blank)) < 0.0015) continue;
+      if (covered(it, blank) > 0.2 || area(visible(it, blank)) < 0.0008) continue;
       const side: "a" | "b" = r() < 0.5 ? "a" : "b";
       let look: Look | null = null;
       if (kind === "missing") look = { hidden: true };
-      else if (kind === "colour" && it.sprite.colour) look = { hue: 90 + Math.round(r() * 180) };
+      else if (kind === "colour" && it.sprite.colour) look = { hue: Math.round((r() < 0.5 ? 1 : -1) * (L.hue[0] + r() * (L.hue[1] - L.hue[0]))) };
       else if (kind === "flip" && it.sprite.flip) look = { flip: true };
-      else if (kind === "size") look = { scale: r() < 0.6 ? 1.45 : 0.65 };
+      else if (kind === "size") look = { scale: r() < 0.6 ? L.grow[0] : L.grow[1] };
       else if (kind === "swap") {
         const same = theme.groups.flatMap((g) => g.from).map((s) => BY_SRC.get(s)).filter((s): s is SpotSprite => !!s && s.g === it.sprite.g && s.src !== it.sprite.src && s.a / it.sprite.a > 0.7 && s.a / it.sprite.a < 1.4);
         if (same.length) look = { sprite: pick(r, same) };

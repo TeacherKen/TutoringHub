@@ -13,9 +13,9 @@ import { ConfettiBurst, makeConfetti, type Confetti } from "./Controls";
 const T = THEMES.spot;
 const ART = "/games/art/";
 const LEVELS: [SpotLevel, string][] = [
-  ["easy", "Easy: big things go missing or change"],
-  ["medium", "Medium: a busier picture, colours and sizes change"],
-  ["hard", "Hard: very busy, tiny changes and flipped things"],
+  ["easy", "Easy: a busy picture, things go missing, swap or change colour"],
+  ["medium", "Medium: packed full, small changes and flipped things"],
+  ["hard", "Hard: super busy, tiny colour changes and flips"],
 ];
 const NAMES_KEY = "tutoringhub.spot.names";
 const COLOURS = ["#2f7bf5", "#f2650f"] as const; // player 1 blue, player 2 orange
