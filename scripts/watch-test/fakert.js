@@ -21,7 +21,7 @@ wss.on('connection', (ws) => {
     const topic = dec.decode(b.subarray(o, o + tl)); o += tl; const ev = dec.decode(b.subarray(o, o + el)); o += el + ml;
     stats.msgs++; stats.bytes += b.length;
     if (b.length > 256_000) { stats.tooBig++; return; } // the real service refuses messages this big
-    if (drop > 0 && ev === 'copy') { drop--; stats.dropped++; return; }
+    if (drop > 0 && (ev === 'copy' || ev === 'spot')) { drop--; stats.dropped++; return; }
     const payload = JSON.parse(dec.decode(b.subarray(o)));
     const out = JSON.stringify([null, null, topic, 'broadcast', { type: 'broadcast', event: ev, payload }]);
     for (const c of wss.clients) if (c !== ws && c.readyState === 1 && c.topics.has(topic)) c.send(out);

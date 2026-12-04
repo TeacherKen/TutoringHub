@@ -1,0 +1,4 @@
+import { SpotOnlineTutor } from "@/components/games/SpotOnline";
+export default function P() {
+  return <main className="mx-auto max-w-5xl p-4"><p>Lesson page (test)</p><SpotOnlineTutor token="hxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhx" name="Angela" /></main>;
+}
