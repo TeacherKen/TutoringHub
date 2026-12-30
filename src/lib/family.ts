@@ -9,6 +9,7 @@ import type { FactState } from "@/lib/facts";
 import { loadRounds } from "@/lib/practice";
 import { statsFrom, trophies, type Trophy } from "@/lib/trophies";
 import { missionsFor, playsFor } from "@/lib/gameResults";
+import { recommendGames, type GamePick } from "@/lib/games/recommend";
 import type { GamePlay, MissionView } from "@/lib/gameScore";
 
 // A family's private page (opened with a link, no sign-in). It shows only:
@@ -39,6 +40,10 @@ export type FamilyPage = {
     plays: GamePlay[];
     /** The child's room link (missions are played there), or null if Mr Ken hasn't made one. */
     room: string | null;
+    /** Mr Ken left this child's games open at home (outside lesson time). */
+    homeGames: boolean;
+    /** Games suggested for home, from what the child is learning. */
+    picks: GamePick[];
   }[];
   upcoming: { start_at: string; end_at: string; names: string[] }[];
   /** Lesson updates Mr Ken sent, newest first: his message, the topics, homework and that lesson's work pictures. */
@@ -64,6 +69,14 @@ type LessonRow = {
   lesson_students: { student_id: string; uses_hours: boolean; topics?: string[] | null }[];
 };
 
+/** The account's children. (home_games needs database update 0032: without it, the page still opens.) */
+async function studentsOf(accountId: string) {
+  const admin = createAdminClient();
+  const cols = "id, first_name, active, parent_name, family_show_tables, room_token";
+  const r = await admin.from("students").select(`${cols}, home_games`).eq("hour_account_id", accountId).order("first_name");
+  return r.error ? await admin.from("students").select(cols).eq("hour_account_id", accountId).order("first_name") : r;
+}
+
 export async function getFamilyPage(token: string): Promise<FamilyPage | null> {
   if (!isFamilyToken(token)) return null;
   const admin = createAdminClient();
@@ -73,7 +86,7 @@ export async function getFamilyPage(token: string): Promise<FamilyPage | null> {
   // Every child on the account counts for hours (a paused sibling's lessons still used them, the same as
   // on Mr Ken's pages); only active children are shown.
   const [{ data: kids }, { data: pk }] = await Promise.all([
-    admin.from("students").select("id, first_name, active, parent_name, family_show_tables, room_token").eq("hour_account_id", acct.id).order("first_name"),
+    studentsOf(acct.id),
     admin.from("packages").select("*").eq("hour_account_id", acct.id).order("start_date"),
   ]);
   const everyone = (kids ?? []) as { id: string; first_name: string; active: boolean; parent_name: string | null }[];
@@ -180,6 +193,8 @@ export async function getFamilyPage(token: string): Promise<FamilyPage | null> {
     missions: missionMap.get(c.id) ?? [],
     plays: playMap.get(c.id) ?? [],
     room: (c as { room_token?: string | null }).room_token ?? null,
+    homeGames: (c as { home_games?: boolean | null }).home_games === true,
+    picks: [] as GamePick[],
     progress: mergeProgress(
       savedRows.filter((s) => s.student_id === c.id),
       all
@@ -193,7 +208,7 @@ export async function getFamilyPage(token: string): Promise<FamilyPage | null> {
         }),
     ),
     };
-  });
+  }).map((row) => ({ ...row, picks: recommendGames(row.progress) }));
 
   // Hours left and when they run out.
   const packages = (pk ?? []) as { hours: number; price_thb: number | null; start_date: string; paid_on: string | null; hours_used_before?: number | null }[];

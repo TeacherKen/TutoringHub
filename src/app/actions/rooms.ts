@@ -46,6 +46,17 @@ export async function setGamesOpen(studentIds: string[], open: boolean): Promise
   return { ok: !error };
 }
 
+/** Leave a child's games open at home (outside lesson time), so they can play from the family page. */
+export async function setHomeGames(studentId: string, on: boolean): Promise<{ ok?: boolean; error?: string }> {
+  await assertTutor();
+  if (!isUuid(studentId)) return { error: "Couldn't save that." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("students").update({ home_games: Boolean(on) }).eq("id", studentId).select("id");
+  if (error || !data?.length) return { error: "Couldn't save that. (Has database update 0032 been run?)" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 /** "Current slides" that always show in the student's room (e.g. their ongoing Canva deck). */
 export async function setStudentSlides(studentId: string, url: string, label: string): Promise<{ ok?: boolean; error?: string }> {
   await assertTutor();

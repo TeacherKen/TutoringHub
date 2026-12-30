@@ -212,7 +212,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
           </span>
         }
       >
-        <GamesCard studentId={student.id} name={student.first_name} hasRoom={Boolean(student.room_token)} missions={missions} plays={plays} />
+        <GamesCard studentId={student.id} name={student.first_name} hasRoom={Boolean(student.room_token)} missions={missions} plays={plays} homeGames={(student as { home_games?: boolean | null }).home_games === true} />
       </Fold>
 
       {past[0] ? (

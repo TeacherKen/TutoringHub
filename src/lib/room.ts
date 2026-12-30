@@ -17,6 +17,8 @@ export type RoomData = {
   lesson: { start_at: string; end_at: string; when: "now" | "next" | "last" } | null;
   materials: RoomMaterial[];
   gamesOpen: boolean;
+  /** Games are open because Mr Ken left them open at home (not a lesson break): he isn't watching. */
+  homePlay: boolean;
   hasBoard: boolean;
   /** 🎯 Homework missions from Mr Ken (they can be played even while break-time games are closed). */
   missions: MissionView[];
@@ -52,11 +54,12 @@ export async function getRoom(token: string): Promise<RoomData | null> {
     slides_url?: string | null;
     slides_label?: string | null;
     board_id?: string | null;
+    home_games?: boolean | null;
   };
   // Newer columns may not exist yet (database updates not run) — still open the room.
   const BASE = "id, first_name, active, games_open, games_opened_at";
   let s: Row | null = null;
-  for (const cols of [`${BASE}, slides_url, slides_label, board_id`, `${BASE}, slides_url, slides_label`, BASE]) {
+  for (const cols of [`${BASE}, slides_url, slides_label, board_id, home_games`, `${BASE}, slides_url, slides_label, board_id`, `${BASE}, slides_url, slides_label`, BASE]) {
     const r = await admin.from("students").select(cols).eq("room_token", token).maybeSingle<Row>();
     if (!r.error) {
       s = r.data;
@@ -66,7 +69,7 @@ export async function getRoom(token: string): Promise<RoomData | null> {
   if (!s || !s.active) return null;
 
   const opened = s.games_opened_at ? new Date(s.games_opened_at).getTime() : 0;
-  const gamesOpen = Boolean(s.games_open) && Date.now() - opened < GAMES_AUTO_CLOSE_MIN * 60_000;
+  const breakOpen = Boolean(s.games_open) && Date.now() - opened < GAMES_AUTO_CLOSE_MIN * 60_000;
 
   // Find this student's lesson: happening now, else the next one, else the last one.
   const now = Date.now();
@@ -86,6 +89,9 @@ export async function getRoom(token: string): Promise<RoomData | null> {
   const current = lessons.find((l) => t(l.start_at) - 30 * 60_000 <= now && now <= t(l.end_at) + 30 * 60_000);
   const next = lessons.find((l) => t(l.start_at) > now);
   const last = [...lessons].reverse().find((l) => t(l.start_at) <= now);
+  // Games left open at home: always, except around a lesson (then Mr Ken opens them at break time).
+  const homePlay = s.home_games === true && !current && !breakOpen;
+  const gamesOpen = breakOpen || homePlay;
   const picked = current ? { l: current, when: "now" as const } : next ? { l: next, when: "next" as const } : last ? { l: last, when: "last" as const } : null;
 
   const materials: RoomMaterial[] = [];
@@ -131,6 +137,7 @@ export async function getRoom(token: string): Promise<RoomData | null> {
     lesson: picked ? { start_at: picked.l.start_at, end_at: picked.l.end_at, when: picked.when } : null,
     materials,
     gamesOpen,
+    homePlay,
     hasBoard: Boolean(s.board_id),
     missions: (await missionsP).get(s.id) ?? [],
   };

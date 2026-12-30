@@ -2,11 +2,51 @@ import { MasteryGrid } from "@/components/MasteryGrid";
 import { parseFact } from "@/lib/facts";
 import { TrophyShelf } from "@/components/Trophies";
 import { MissionList } from "@/components/games/Missions";
+import { GameLogo } from "@/components/games/GameLogo";
+import { GAMES, gameById } from "@/lib/games";
 import type { FamilyNote, FamilyPage } from "@/lib/family";
 import { NoteForm, NoteThread } from "@/components/FamilyNotes";
 import { bkkDateKey, fmtDay, fmtTime } from "@/lib/time";
 
 const hrs = (h: number) => `${Math.round(h * 100) / 100} ${Math.abs(h) === 1 ? "hour" : "hours"}`;
+
+const hasGames = (c: FamilyPage["children"][number]) => c.missions.length > 0 || c.plays.length > 0 || (c.room != null && c.homeGames);
+
+/** 🎮 Games suggested for what the child is learning, and a link to all of them (in the child's room). */
+function HomeGames({ name, room, picks, tutor }: { name: string; room: string; picks: FamilyPage["children"][number]["picks"]; tutor: string }) {
+  const href = (id: string) => (id === "football" ? `/room/${room}?tab=practice` : `/room/${room}?tab=games&game=${id}`);
+  return (
+    <section className="card space-y-3">
+      <div>
+        <h2 className="text-lg font-semibold">⭐ Games {tutor} recommends for {name}</h2>
+        <p className="text-sm text-muted">Picked for what {name} is learning now.</p>
+      </div>
+      <ul className="space-y-2">
+        {picks.map((p) => {
+          const g = gameById(p.id);
+          if (!g) return null;
+          return (
+            <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 p-3">
+              <span aria-hidden className="w-16 shrink-0">
+                <GameLogo id={p.id} badge={false} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{g.name}</span>
+                <span className="block text-sm text-muted">{p.why}</span>
+              </span>
+              <a href={href(p.id)} className="btn-primary min-h-11 shrink-0 px-5" target="_blank" rel="noopener noreferrer">
+                Play ▶
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <a href={`/room/${room}?tab=games`} target="_blank" rel="noopener noreferrer" className="btn-quiet flex min-h-11 items-center justify-center rounded-2xl border border-line font-medium">
+        See all {GAMES.length - 1} games ›
+      </a>
+    </section>
+  );
+}
 
 /** What a family sees on their private page. */
 export function FamilyView({ f, tutor, token }: { f: FamilyPage; tutor: string; token: string }) {
@@ -128,16 +168,19 @@ export function FamilyView({ f, tutor, token }: { f: FamilyPage; tutor: string; 
         </section>
       ) : null}
 
-      {f.children.some((c) => c.missions.length || c.plays.length) ? (
+      {f.children.some(hasGames) ? (
         <section className="space-y-3">
           <h2 className="h2">🎮 Practice games</h2>
-          <p className="text-sm text-muted">Maths games {f.children.length > 1 ? "your children" : f.children[0].name} played in their lesson room, and missions {tutor} set for home.</p>
+          <p className="text-sm text-muted">
+            Maths games to play at home, missions {tutor} set, and the games {f.children.length > 1 ? "your children" : f.children[0].name} played lately.
+          </p>
           {f.children
-            .filter((c) => c.missions.length || c.plays.length)
+            .filter(hasGames)
             .map((c) => (
               <div key={c.id} className="space-y-3">
                 {f.children.length > 1 ? <h3 className="font-medium">{c.name}</h3> : null}
                 <MissionList missions={c.missions} playHref={c.room ? `/room/${c.room}?tab=games` : undefined} title={`🎯 Missions from ${tutor}`} />
+                {c.room && c.homeGames ? <HomeGames name={c.name} room={c.room} picks={c.picks} tutor={tutor} /> : null}
                 {c.plays.length ? (
                   <div className="card">
                     <p className="mb-1 text-sm font-medium">Played in the last 30 days</p>

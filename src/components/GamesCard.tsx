@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { addMission, removeMission } from "@/app/actions/games";
+import { setHomeGames } from "@/app/actions/rooms";
 import { netFail } from "@/lib/netFail";
 import { gameName, MISSION_GAMES, type GamePlay, type MissionView } from "@/lib/gameScore";
 import { RoundDots } from "@/components/games/Missions";
@@ -8,7 +9,9 @@ import { RoundDots } from "@/components/games/Missions";
 const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" }).format(new Date(iso));
 
 /** 🎮 On a student's page: homework missions (give one, see progress) and what they've played lately. */
-export function GamesCard({ studentId, name, hasRoom, missions, plays }: { studentId: string; name: string; hasRoom: boolean; missions: MissionView[]; plays: GamePlay[] }) {
+export function GamesCard({ studentId, name, hasRoom, missions, plays, homeGames = false }: { studentId: string; name: string; hasRoom: boolean; missions: MissionView[]; plays: GamePlay[]; homeGames?: boolean }) {
+  const [home, setHome] = useState(homeGames);
+  const [homeBusy, setHomeBusy] = useState(false);
   const [game, setGame] = useState<string>("qm");
   const [rounds, setRounds] = useState(3);
   const [note, setNote] = useState("");
@@ -24,6 +27,32 @@ export function GamesCard({ studentId, name, hasRoom, missions, plays }: { stude
           {name} needs a room link first (make one in the Times tables card). Missions and game results are saved when {name} plays with that link.
         </p>
       ) : null}
+
+      <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
+        <input
+          type="checkbox"
+          className="mt-1 h-5 w-5 accent-[var(--accent)]"
+          checked={home}
+          disabled={homeBusy || !hasRoom}
+          onChange={async (e) => {
+            const on = e.target.checked;
+            setHomeBusy(true);
+            setHome(on);
+            const r = await setHomeGames(studentId, on).catch(netFail);
+            setHomeBusy(false);
+            if (r.error) {
+              setHome(!on);
+              setError(r.error);
+            }
+          }}
+        />
+        <span>
+          <span className="block font-semibold">🏠 Games open at home</span>
+          <span className="block text-sm text-muted">
+            {name} can play all the games at home, and the family page suggests games for what {name} is learning. In lessons they stay locked until you open them.
+          </span>
+        </span>
+      </label>
 
       <div className="space-y-2">
         <h3 className="font-semibold">🎯 Missions</h3>

@@ -36,7 +36,21 @@ const noSubscribe = () => () => {};
 /** This open page (a room can be open twice: two tabs, or a tablet and a computer). */
 const PAGE_ID = Math.random().toString(36).slice(2, 10);
 
-export function Room({ token, initial, initialTab, preview = false }: { token: string; initial: RoomData; initialTab?: Tab; /** Mr Ken looking at the room himself: never shown as the child's screen. */ preview?: boolean }) {
+export function Room({
+  token,
+  initial,
+  initialTab,
+  initialGame,
+  preview = false,
+}: {
+  token: string;
+  initial: RoomData;
+  initialTab?: Tab;
+  /** A game to open straight away (from the family page), if games are open. */
+  initialGame?: string;
+  /** Mr Ken looking at the room himself: never shown as the child's screen. */
+  preview?: boolean;
+}) {
   const onDevice = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [room, setRoom] = useState(initial);
   const [tab, setTab] = useState<Tab>(initialTab ?? (initial.gamesOpen ? "games" : "lesson"));
@@ -46,7 +60,7 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
   useEffect(() => {
     if (teachOn) teachRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [teachOn]);
-  const [game, setGame] = useState<GameId | null>(null);
+  const [game, setGame] = useState<GameId | null>(() => (initial.gamesOpen && GAMES.some((g) => g.id === initialGame) ? (initialGame as GameId) : null));
   const [slide, setSlide] = useState(-1); // -1 = smart slides (when there are some)
   const openRef = useRef(initial.gamesOpen);
   const gameBox = useRef<HTMLDivElement>(null);
@@ -543,7 +557,7 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
             <button className="btn-quiet px-0" onClick={() => setGame(null)}>
               ‹ All games
             </button>
-            {room.gamesOpen ? <span className="text-xs text-muted">Mr Ken can see your game screen.</span> : null}
+            {room.gamesOpen && !room.homePlay ? <span className="text-xs text-muted">Mr Ken can see your game screen.</span> : null}
           </div>
           <iframe
             ref={gameFrame}
@@ -573,7 +587,7 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
             }}>
               ‹ {room.gamesOpen ? "All games" : "Back"}
             </button>
-            {room.gamesOpen ? <span className="text-xs text-muted">Mr Ken can see your game screen.</span> : null}
+            {room.gamesOpen && !room.homePlay ? <span className="text-xs text-muted">Mr Ken can see your game screen.</span> : null}
           </div>
           {missionNote ? (
             <p role="status" className="pz-anim animate-[tt-pop_.4s_ease-out] rounded-2xl bg-ok-soft p-3 text-center font-semibold text-ok">
@@ -605,7 +619,7 @@ export function Room({ token, initial, initialTab, preview = false }: { token: s
           </div>
           <div>
             <p className="text-[13px] font-bold tracking-[0.2em] text-accent">{GAMES.length} GAMES</p>
-            <h2 className="font-sport text-[40px] font-extrabold italic leading-none sm:text-[48px]">Break time! Pick a game</h2>
+            <h2 className="font-sport text-[40px] font-extrabold italic leading-none sm:text-[48px]">{room.homePlay ? "Pick a game!" : "Break time! Pick a game"}</h2>
           </div>
           {TOPICS.map((topic) => {
             const games = GAMES.filter((g) => g.topic === topic);
